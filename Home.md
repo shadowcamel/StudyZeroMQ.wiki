@@ -27,9 +27,9 @@ ZeroMQ是一个库，不是消息通信服务器。我们花了好几年时间�
 
 一个次要关注点与大规模部署有关：当通信需要跨越组织的界限时，中央集权式管理所有消息流的设想就不再有效了。没有一家公司愿意把对服务器的控制权放在别的公司里，这里有商业机密和法律责任的问题。实际结果就是每家公司都有一个消息通信服务器，可通过手动桥接连接到其他公司的消息通信系统中，整个通信系统四分五裂，为每个公司维护大量的桥接并没有使情况变得更好。要解决这个问题，我们需要一个分布式的架构，每部分都可以由一个不同的商业实体来管辖。鉴于基于服务器架构的管理单元就是服务器，我们可以通过为每部分单独设置一个服务器，这样我们就可以让服务器和该部分共享同一个进程，进一步优化设计，最终得到了一个消息通信库。
 
-当我们开始设想一种不需要中间服务器的消息通信机制时，ZeroMQ项目就开始了。这需要彻底颠覆消息通信的概念并将位于网络中央的集中信息存储模型替换为基于端到端机制的“智能终端，愚蠢网络”架构。正是因为这样的技术决策，ZeroMQ从一开始就是一个库，而非应用程序。同时，我们也证明了这种架构更加高效（低延迟，高吞吐量）也更加灵活（很容易在此之上构建任意复杂的拓扑结构，而不必拘泥于经典的中心辐射模型）。
+当我们开始设想一种不需要中间服务器的消息通信机制时，ZeroMQ项目就开始了。这需要彻底颠覆消息通信的概念并将位于网络中央的集中信息存储模型替换为基于端到端机制的“智能终端哑网络”架构。正是因为这样的技术决策，ZeroMQ从一开始就是一个库，而非应用程序。同时，我们也证明了这种架构更加高效（低延迟，高吞吐量）也更加灵活（很容易在此之上构建任意复杂的拓扑结构，而不必拘泥于经典的中心辐射模型）。
 
-选择以库的形式发布还带来了一个意想不到的结果，就是提高了产品的可用性，用户反复地表示他们很高兴不再需要安装和管理一个独立的消息通信服务器了。事实证明，去掉中间服务器是首选方案，因为这么做降低了运营的成本（不需要为消息通信服务器安排管理员），也加快了市场响应的时间（没有必要对客户、管理层或运营团队谈判沟通是否要运行服务器）。
+选择以库的形式发布还带来了一个意想不到的结果，就是提高了产品的可用性，用户反复地表示他们很高兴不再需要安装和管理一个独立的消息通信服务器了。事实证明，去掉中间服务器是更优秀的方案，降低了运营的成本（不需要为消息通信服务器安排管理员）也加快了市场响应的时间（没有必要对客户、管理层或运营团队谈判沟通是否要运行服务器）。
 
 我们从中学到的是，开始新项目时应尽可能的选择库的形式。我们可以很容易的调用库创建一个应用，却几乎不可能从已有的可执行程序中创建一个库。对用户来说，库可以提供更高的灵活性，也不需要花费很多精力管理。
 
@@ -43,7 +43,7 @@ When such a situation occurs, both instances of ØMQ access the same variables, 
 To prevent this problem, the ØMQ library has no global variables. Instead, a user of the library is responsible for creating the global state explicitly. The object containing the global state is called context. While from the user's perspective context looks more or less like a pool of worker threads, from ØMQ's perspective it's just an object to store any global state that we happen to need. In the picture above, libA would have its own context and libB would have its own as well. There would be no way for one of them to break or subvert the other one.
 The lesson here is pretty obvious: Don't use global state in libraries. If you do, the library is likely to break when it happens to be instantiated twice in the same process.
 
-
+![](http://www.aosabook.org/images/zeromq/aosa1.png)
 24.2 全局状态
 
 全局变量不适于在库中使用。因为一个进程可能会加载同一个库几次，而它们会共用一组全局变量。在图24.1中，ØMQ库被两个不同的、彼此独立的库所调用，而应用本身调用了这两个库。 
