@@ -31,36 +31,23 @@ ZeroMQ是一个库，不是消息通信服务器。我们花了好几年时间�
 
 选择以库的形式发布还带来了一个意想不到的结果，就是提高了产品的可用性，用户反复地表示他们很高兴不再需要安装和管理一个独立的消息通信服务器了。事实证明，去掉中间服务器是更优秀的方案，降低了运营的成本（不需要为消息通信服务器安排管理员）也加快了市场响应的时间（没有必要对客户、管理层或运营团队谈判沟通是否要运行服务器）。
 
-我们从中学到的是，开始新项目时应尽可能的选择库的形式。我们可以很容易的调用库创建一个应用，却几乎不可能从已有的可执行程序中创建一个库。对用户来说，库可以提供更高的灵活性，也不需要花费很多精力管理。
+我们从中学到的是，开始新项目时应尽可能的选择库的形式。我们可以很容易的调用库创建一个应用，却几乎不可能从已有的可执行程序中创建一个库。对用户来说，库可以提供更高的灵活性，也无需花费很多精力管理。
 
-
-
-//未翻译
-24.2. Global State
-Global variables don't play well with libraries. A library may be loaded several times in the process but even then there's only a single set of global variables. Figure 24.1 shows a ØMQ library being used from two different and independent libraries. The application then uses both of those libraries.
-Figure 24.1: ØMQ being used by different libraries
-When such a situation occurs, both instances of ØMQ access the same variables, resulting in race conditions, strange failures and undefined behaviour.
-To prevent this problem, the ØMQ library has no global variables. Instead, a user of the library is responsible for creating the global state explicitly. The object containing the global state is called context. While from the user's perspective context looks more or less like a pool of worker threads, from ØMQ's perspective it's just an object to store any global state that we happen to need. In the picture above, libA would have its own context and libB would have its own as well. There would be no way for one of them to break or subvert the other one.
-The lesson here is pretty obvious: Don't use global state in libraries. If you do, the library is likely to break when it happens to be instantiated twice in the same process.
+### 24.2 全局状态
+全局变量不适合在库中使用。一个进程可能会多次加载同一个库，而它们会共用一组全局变量。在图24.1中，ZeroMQ库被两个不同的、彼此独立的库所调用，而应用本身调用了这两个库。 
 
 ![](http://www.aosabook.org/images/zeromq/aosa1.png)
-24.2 全局状态
+图24.1 不同的库在使用ZeroMQ
 
-全局变量不适于在库中使用。因为一个进程可能会加载同一个库几次，而它们会共用一组全局变量。在图24.1中，ØMQ库被两个不同的、彼此独立的库所调用，而应用本身调用了这两个库。 
+当这种情况出现时，两个ZeroMQ的实例会访问到相同的变量，导致竞争条件，奇怪的错误和未定义的行为。
 
-
-
-图24.1 不同的库在使用ØMQ
-
-当出现这种情况时，两个ØMQ的实例会访问到相同的变量，这会产生竞争条件，出现奇怪的错误和未定义的行为。
-
-要防止出现这种问题，ØMQ中没有使用任何全局变量。相反地，是由库的使用者来负责显式地创建全局状态。包含全局状态的对象称为context。从用户的角度来看，context或多或少类似一个工作者线程池，而从ØMQ的角度来看，它仅仅是一个存储我们所需要的任意全局状态的对象。在上图中，libA会有它自己的context，而libB也会有它自己的context。它们之间无法互相干扰。
+为了防止该问题，ZeroMQ中没有使用任何全局变量，而是由库的使用者来显式地创建全局状态。包含全局状态的对象称为context。从用户的角度来看，context或多或少类似一个工人线程(worker thread)池，而从ØMQ的角度来看，它仅仅是一个存储我们需要的全局状态的对象。在上图中，A库和B库都有自己的context。它们之间无法互相干扰。
 
 看到这里应该已经非常明显了：绝不要在库中使用全局状态。如果你这么做了，当库恰好需要在同一个进程中实例化两次时，它很可能会崩溃。
 
-24.3 性能
+### 24.3 性能
 
-当ØMQ项目开始之后，主要的目标是优化性能。消息通信系统的性能可以用两个指标来界定：吞吐量——在一段给定的时间内可以传递多少条消息；以及时延——一条消息从一端传到另一端需要花费多长时间。
+当ZeroMQ项目开始之后，主要的目标是优化性能。消息通信系统的性能可以用两个指标来界定：吞吐量——在一段给定的时间内可以传递多少条消息；以及时延——一条消息从一端传到另一端需要花费多长时间。
 
 我们应该重点关注哪个指标？这两者之间的关系是什么？这还不明摆着吗？跑测试，用测试的总时间除以消息的数量，你得到的就是时延。用消息的数量除以总时间，你得到的就是吞吐量。换句话说，时延是吞吐量的倒数。很简单，不是吗？
 
